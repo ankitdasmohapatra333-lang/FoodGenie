@@ -1,5 +1,5 @@
 const Cart = require("../models/cartModel");
-const FoodItem = require("../models/fooditems");
+const FoodItem = require("../models/foodItem");
 const Restaurant = require("../models/restaurant");
 
 async function addItemToCart(req, res) {

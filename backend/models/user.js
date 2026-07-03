@@ -1,20 +1,20 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
-const bcryptjs = require("bcryptjs");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
-// Creating the Schema
-const userSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema(
+{
   name: {
     type: String,
     required: [true, "Please enter your name"],
-    maxlength: [30, "Name can't exceed 30 chars"],
+    maxlength: [30, "Name cannot exceed 30 characters"],
   },
 
   email: {
     type: String,
-    required: [true, "Please enter email id"],
+    required: [true, "Please enter email"],
     unique: true,
     lowercase: true,
     validate: [validator.isEmail, "Enter valid email"],
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
 
   passwordConfirm: {
     type: String,
-    required: [true, "Confirm pass"],
+    required: [true, "Confirm password"],
     validate: {
       validator: function (el) {
         return el === this.password;
@@ -41,16 +41,16 @@ const userSchema = new mongoose.Schema({
   phoneNumber: {
     type: String,
     required: true,
-    match: [/^[0-9]{10}$/, "Enter valid ph no"],
+    match: [/^[0-9]{10}$/, "Enter valid phone number"],
   },
 
   role: {
     type: String,
-    enum: ["user", "admin"],
+    enum: ["user", "restaurant-owner", "admin"],
     default: "user",
   },
 
-  avatar:{
+  avatar: {
     public_id: String,
     url: String,
   },
@@ -59,44 +59,63 @@ const userSchema = new mongoose.Schema({
   passwordResetToken: String,
   passwordResetExpires: Date,
 },
-{timestamps: true}
+{ timestamps: true }
 );
 
-//hash pass
-//pre("save") => runs before data is saved
+// HASH PASSWORD
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
 
-userSchema.pre("save",async function(){
-  if(!this.isModified("password"))return;
+  this.password = await bcrypt.hash(this.password, 12);
+  this.passwordConfirm = undefined;
 
-  this.password = await bcryptjs.hash(this.password, 12)
-  this.passwordConfirm = undefined
-})
+  next();
+});
 
-//pass compare
-userSchema.methods.correctPassword = async function(
-  candidatePassword, userPassword
-){
-  return await bcryptjs.compare(candidatePassword, userPassword)
-}
-//checks weather the users pass was changes after getting jwt token
-//if yes,the old token is invalid and user must log in again
-userSchema.methods.changePasswordAfter = function(JWTTimestamp){
-  if(this.passwordChangedAt){
+// PASSWORD COMPARE
+userSchema.methods.correctPassword = async function (
+  candidatePassword,
+  userPassword
+) {
+  return await bcrypt.compare(candidatePassword, userPassword);
+};
+
+// CHECK IF PASSWORD CHANGED AFTER JWT
+userSchema.methods.changedPasswordAfter = function (JWTTimestamp) {
+  if (this.passwordChangedAt) {
     const changedTimestamp = parseInt(
-      this.passwordChangedAt.getTime()/1000, 10
-    )
-    return JWTTimestamp < changedTimestamp
+      this.passwordChangedAt.getTime() / 1000,
+      10
+    );
+
+    return JWTTimestamp < changedTimestamp;
   }
+
   return false;
-}
+};
 
-
-//custom method to generate jwt token
-userSchema.methods.getJWTToken = function(){
+// CREATE JWT TOKEN
+userSchema.methods.getJWTToken = function () {
   return jwt.sign(
-    {id: this._id},
+    { id: this._id },
     process.env.JWT_SECRET,
-    {expiresIn: process.env.JWT_EXPIRES}
-  )
-}
+    { expiresIn: process.env.JWT_EXPIRE }
+  );
+};
+
+// PASSWORD RESET TOKEN
+userSchema.methods.createPasswordResetToken = function () {
+
+  const resetToken = crypto.randomBytes(32).toString("hex");
+
+  this.passwordResetToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  this.passwordResetExpires = Date.now() + 10 * 60 * 1000;
+
+  return resetToken;
+};
+
 module.exports = mongoose.model("User", userSchema);

@@ -1,4 +1,4 @@
-const Fooditem = require("../models/fooditems");
+const Fooditem = require("../models/foodItem");
 const ErrorHandler = require("../utils/errorHandler");
 const catchAsync = require("../middlewares/catchAsyncErrors");
 const APIFeatures = require("../utils/apiFeatures");

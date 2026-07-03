@@ -1,88 +1,89 @@
 const mongoose = require("mongoose");
-const { modelName } = require("./user");
 
 const restaurantSchema = new mongoose.Schema({
-    name:{
+  name: {
+    type: String,
+    required: [true, "Please enter the restaurant name"],
+    trim: true,
+    maxLength: [100, "Restaurant name cannot exceed 100 characters"],
+  },
+  isVeg: {
+    type: Boolean,
+    default: false,
+  },
+  address: {
+    type: String,
+    required: [true, "Please enter the restaurant address"],
+  },
+  ratings: {
+    type: Number,
+    default: 0,
+  },
+  numOfReviews: {
+    type: Number,
+    default: 0,
+  },
+  location: {
+    type: {
+      type: String,
+      enum: ["Point"],
+      required: true,
+    },
+    coordinates: {
+      type: [Number],
+      required: true,
+    },
+  },
+  reviews: [
+    {
+      name: {
         type: String,
-        required: [true,"Please enter the restaurant name"],
-        trim: true,
-        maxLength: [100,"Restaurant name can't be more than 100 chaes"]
-
-    },
-
-    isVeg:{
-        type: Boolean,
-        default: false,
-    },
-
-    address:{
+        required: true,
+      },
+      rating: {
+        type: Number,
+        required: true,
+      },
+      Comment: {
         type: String,
-        required:[true, "Please provide address"]
+        required: true,
+      },
     },
+  ],
 
-    ratings:{
-        type:Number,
-        default:0
+  //ai
+  reviewSentiment:{
+    type:String,
+    enum:["positive", "negative", "mixed"]
+   },
+
+  reviewSummaryBullets:[String],
+
+  reviewTopMentions:[String],
+
+  //images are array of an object and each object contains two things, 1. id of that img and 2. url of that img.
+  images: [
+    {
+      public_id: {
+        type: String,
+        required: true,
+      },
+      url: {
+        type: String,
+        required: true,
+      },
     },
+  ],
+   
 
-    numberOfReviews:{
-        type:Number,
-        default:0
-    },
+   
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
 
-    location:{
-        type:
-        {
-        type:String,
-        enum:["Point"],
-        required:true,
-        },
-        coordinates:
-        {
-            type:[Number],
-            required:true
-        }
+restaurantSchema.index({ location: "2dsphere" });
+restaurantSchema.index({ address: "text" });
 
-    },
-
-    reviews:[
-        {
-            name:{
-                type:String,
-                required:true
-            },
-            raating:{
-                type:Number,
-                required:true,
-            },
-            comment:{
-                type:String,
-                required:true
-            },
-        }
-    ],
-
-    images:[
-        {
-            public_id:{
-                type:String,
-                required:true
-            },
-            url:{
-                type:String,
-                required:true
-            }
-        }
-    ],
-
-    createdAt:{
-        type:Date,
-        default:Date.now
-    }
-
-})
-
-restaurantSchema.index({location:"2dsphere"});
-restaurantSchema.index({address:"text"})
-
-module.exports = mongoose.model("Restaurant", restaurantSchema)
+module.exports = mongoose.model("Restaurant", restaurantSchema);

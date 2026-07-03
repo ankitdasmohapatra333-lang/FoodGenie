@@ -1,53 +1,51 @@
 //store cart items
-//track retaurant info
+//track restaurant info
 //handleloading errors
 //update cart when user adds/remove items
 //store delivery details
 
-//import {createSlice} from "@reduxjs/toolkit"
+import {createSlice} from "@reduxjs/toolkit"
 
-import { createSlice } from '@reduxjs/toolkit'
+//Initial 
 
-const initialState = {
+const initialState ={
     cartItems: [],
     restaurant: {},
     loading: false,
-    error: null
-}
+    error:null
+};
 
 const cartSlice = createSlice({
-    name: "cart",
+    name:"cart",
     initialState,
-    reducers: {
-        cartRequest: (state) => {
-            state.loading = true
+    reducers:{
+        cartRequest: (state) =>{
+            state.loading= true;
         },
-        cartSuccess: (state, action) => {
-            state.loading = false
-            state.cartItems = action.payload.cartItems
+        cartSuccess:(state,action)=>{
+            state.loading = false;
+            state.cartItems = action.payload.items;
             state.restaurant = action.payload.restaurant
         },
-        cartFail: (state, action) => {
-            state.loading = false
+        cartFail:(state,action)=>{
+            state.loading= false;
             state.error = action.payload
         },
-        addToCart: (state, action) => {
-            state.cartItems.push(action.payload)
+
+        updateCartSuccess:(state,action)=>{
+            state.cartItems = action.payload.items
         },
-        removeFromCart: (state, action) => {
-            state.cartItems = state.cartItems.filter(
-                (item) => item._id !== action.payload
-            )
+        removeCartSuccess:(state,action)=>{
+             state.cartItems=action.payload?.cart?.items || [];
         },
-        clearCart: (state) => {
-            state.cartItems = []
-            state.restaurant = {}
+        clearCart:(state) =>{
+            state.cartItems =[];
         },
-        clearErrors: (state) => {
-            state.error = null
+        clearErrors:(state) =>{
+            state.error = null;
         },
-        saveDeliveryInfo:(state,action) =>{
-            state.deliveryInfo=action.payload
+        saveDeliveryInfo: (state,action) =>{
+            state.deliveryInfo = action.payload
         }
     }
 })
@@ -56,11 +54,11 @@ export const {
     cartRequest,
     cartSuccess,
     cartFail,
-    addToCart,
-    removeFromCart,
+    updateCartSuccess,
+    removeCartSuccess,
     clearCart,
     clearErrors,
     saveDeliveryInfo
-} = cartSlice.actions
+} = cartSlice.actions;
 
 export default cartSlice.reducer
